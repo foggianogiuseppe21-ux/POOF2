@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>POOF</title>
+<style>
+:root{--lav:#B99AF7;--pink:#FF83BD;--purple:#8055D6;--aqua:#75DCEB;--cotton:#FFF8FF;--ink:#282238;--mint:#82DDB4;--peach:#FFAC91;--coral:#FF6F8E;
+--bg1:#EBDDFF;--bg2:#FFF8FF;--surf:rgba(255,255,255,.55);--text:#282238;--muted:#6B6082;--prim:#8055D6;--onprim:#FFF8FF;--chip:#F1E8FF;--shadow:0 8px 24px rgba(128,85,214,.2);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#3F3363;--bg2:#282238;--surf:rgba(53,46,73,.55);--text:#FFF8FF;--muted:#CFC3E6;--prim:#B99AF7;--onprim:#282238;--chip:#433B5B;--shadow:0 8px 24px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg1:#3F3363;--bg2:#282238;--surf:rgba(53,46,73,.55);--text:#FFF8FF;--muted:#CFC3E6;--prim:#B99AF7;--onprim:#282238;--chip:#433B5B;--shadow:0 8px 24px rgba(0,0,0,.4);color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(var(--bg1),var(--bg2)) fixed;color:var(--text);font-family:ui-rounded,"SF Pro Rounded",Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#app{height:100%;max-width:560px;margin:auto;display:flex;flex-direction:column}
+#view{flex:1;min-height:0;overflow:auto;padding:14px 18px 100px}
+#view.enter{animation:in .35s cubic-bezier(.3,1.3,.5,1)}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+h1{font-size:44px;font-weight:900;letter-spacing:-1px;margin:0;color:var(--prim)}
+h2{font-size:24px;margin:0 0 4px;font-weight:800}
+p{margin:4px 0;color:var(--muted)}
+.hero{text-align:center;padding:8px 0 16px}
+.ghost{width:96px;height:104px;filter:drop-shadow(0 8px 14px rgba(128,85,214,.35))}
+.ghost.sm{width:44px;height:48px}.ghost.xl{width:140px;height:152px}
+.bounce{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(2deg)}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.tile{background:var(--surf);border-radius:28px;padding:16px;box-shadow:var(--shadow)}
+.tile b{display:block;font-size:32px;font-weight:900}
+.tile span{color:var(--muted);font-size:13px}
+.k{color:#2E9E70}.d{color:var(--coral)}.s{color:#2FA9BE}
+.big{width:100%;padding:18px;border-radius:28px;font-weight:800;font-size:18px;color:#fff;background:linear-gradient(135deg,var(--purple),var(--pink));box-shadow:var(--shadow);margin:4px 0}
+.btn{display:inline-block;padding:12px 18px;border-radius:22px;background:var(--chip);font-weight:700;font-size:15px;margin:4px 6px 4px 0}
+.btn.pr{background:var(--prim);color:var(--onprim)}
+.btn.dg{background:var(--coral);color:var(--ink)}
+.swipe{display:flex;flex-direction:column;height:100%;gap:12px}
+.top{display:flex;align-items:center;gap:8px}
+.chips{display:flex;gap:6px;flex:1}
+.chip{padding:8px 14px;border-radius:18px;background:var(--chip);font-weight:700;font-size:14px;white-space:nowrap}
+.chip.on{background:var(--prim);color:var(--onprim)}
+.count{font-weight:800;font-size:14px;color:var(--muted)}
+.ico{width:40px;height:40px;border-radius:20px;background:var(--surf);box-shadow:var(--shadow);font-size:16px}
+.deck{position:relative;flex:1;min-height:300px}
+.card{position:absolute;inset:0;border-radius:32px;overflow:hidden;background:var(--surf);box-shadow:var(--shadow);touch-action:none;user-select:none}
+.card.next{transform:scale(.94) translateY(14px);opacity:.8}
+.card .bg{position:absolute;inset:-20px;background-size:cover;background-position:center;filter:blur(24px) saturate(1.3);opacity:.75}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.ov{position:absolute;top:22px;padding:6px 16px;border:4px solid;border-radius:16px;font-weight:900;font-size:28px;opacity:0;background:rgba(255,255,255,.8)}
+.ov.k{left:20px;color:#2E9E70;border-color:var(--mint);transform:rotate(-12deg)}
+.ov.d{right:20px;color:#D23B5E;border-color:var(--coral);transform:rotate(12deg)}
+.ov.s{left:50%;margin-left:-60px;color:#1F8DA1;border-color:var(--aqua)}
+.meta{position:absolute;left:0;right:0;bottom:0;padding:40px 18px 14px;color:#fff;background:linear-gradient(transparent,rgba(40,34,56,.75));display:flex;flex-direction:column;font-size:13px}
+.meta b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acts{display:flex;justify-content:center;gap:14px;padding-bottom:4px}
+.rb{width:60px;height:60px;border-radius:30px;font-size:24px;font-weight:900;box-shadow:var(--shadow);color:var(--ink);transition:transform .15s}
+.rb:active{transform:scale(.88)}
+.rb.d{background:var(--coral)}.rb.s{background:var(--aqua)}.rb.k{background:var(--mint)}.rb.u{background:var(--surf);color:var(--text);width:50px;height:50px;margin-top:5px;font-size:20px}
+.center{text-align:center;padding:30px 10px}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.th{position:relative;aspect-ratio:1;border-radius:20px;overflow:hidden;background:var(--chip);content-visibility:auto}
+.th img{width:100%;height:100%;object-fit:cover}
+.bd{position:absolute;right:6px;top:6px;width:22px;height:22px;border-radius:11px;display:grid;place-items:center;font-size:12px;font-weight:900;color:var(--ink)}
+.row{display:flex;align-items:center;gap:12px;background:var(--surf);border-radius:22px;padding:8px;margin:8px 0;box-shadow:var(--shadow)}
+.row img{width:56px;height:56px;border-radius:16px;object-fit:cover}
+.row div{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.row small{display:block;color:var(--muted);font-weight:500}
+.scrim{position:fixed;inset:0;background:rgba(40,34,56,.55);display:grid;place-items:center;padding:20px;z-index:20;backdrop-filter:blur(6px)}
+.modal{background:var(--surf);border-radius:32px;padding:24px;width:min(420px,100%);text-align:center;box-shadow:var(--shadow);max-height:90%;overflow:auto}
+.modal img{width:100%;max-height:40vh;object-fit:contain;border-radius:20px;margin-bottom:10px}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:var(--ink);color:var(--cotton);padding:10px 18px;border-radius:20px;font-weight:700;font-size:14px;z-index:30;animation:in .3s}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));z-index:10}
+.pill{display:flex;gap:4px;padding:6px;background:var(--surf);border-radius:32px;box-shadow:var(--shadow)}
+.nt{flex:1;height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:flex .45s cubic-bezier(.3,1.4,.5,1),background .3s,color .3s}
+.nt.on{flex:1.9;background:var(--prim);color:var(--onprim)}
+.ic{font-size:20px}
+.lb{max-width:0;overflow:hidden;white-space:nowrap;font-weight:800;font-size:14px;transition:max-width .35s,margin .35s}
+.nt.on .lb{max-width:72px;margin-left:6px}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 18% 12%,var(--pink),transparent 34%),radial-gradient(circle at 88% 32%,var(--aqua),transparent 32%),radial-gradient(circle at 35% 92%,var(--lav),transparent 40%);opacity:.5;filter:blur(30px);animation:drift 20s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(4%,-3%) scale(1.12)}}
+.tile,.row,.pill,.ico,.chip,.btn,.ach,.inp{backdrop-filter:blur(18px) saturate(1.7);-webkit-backdrop-filter:blur(18px) saturate(1.7);border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),var(--shadow)}
+.card{border:1px solid rgba(255,255,255,.6)}.modal{background:var(--chip)}
+.nt.on{background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;box-shadow:0 6px 16px rgba(255,131,189,.45),inset 0 1px 0 rgba(255,255,255,.5)}
+.big{position:relative;overflow:hidden}.big::after{content:"";position:absolute;inset:0 0 52%;background:linear-gradient(rgba(255,255,255,.4),transparent);pointer-events:none}.big:disabled{opacity:.45}
+.ghost{filter:hue-rotate(var(--h,0deg)) drop-shadow(0 8px 14px rgba(128,85,214,.35))}.ghost.sm{width:52px;height:56px}.ghost.lg{width:104px;height:114px}
+.hero2{display:flex;align-items:center;justify-content:space-between;padding:6px 0 12px}
+.dot{width:12px;height:12px;border-radius:6px;flex:none;margin:0 8px}
+.inp{width:100%;padding:12px 16px;border-radius:18px;background:var(--chip);color:var(--text);font:inherit}
+.chk{width:32px;height:32px;border-radius:16px;border:2px solid var(--prim);color:var(--onprim);font-weight:900;flex:none}.row.sel .chk{background:var(--prim)}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ach{padding:12px 6px;border-radius:22px;text-align:center;font-size:12px;font-weight:700;opacity:.45;filter:grayscale(1)}.ach.on{opacity:1;filter:none}.ach span{display:block;font-size:26px}
+.th video{width:100%;height:100%;object-fit:cover}.card video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}.modal video{width:100%;max-height:40vh;border-radius:20px}.th{border:0;box-shadow:none}
+</style>
+</head>
+<body>
+<div id="app"><div id="view"></div></div>
+<nav><div class="pill" id="nav"></div></nav>
+<div id="layer"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS='poof.v1';
+const load=()=>{try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return{}}};
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S.dec))}catch(e){}};
+// dec[key]: 'k' keep, 'd' pending delete, 's' skipped, 'x' deleted
+const S={photos:[],dec:load(),hist:[],rot:{},mode:'main',tab:'home',paused:false,busy:false,filter:'all',lim:90,sheet:null,modal:null,react:null,anim:false};
+const PR=(()=>{try{return JSON.parse(localStorage.getItem('poof.p'))||{}}catch(e){return{}}})();
+Object.assign(S,{name:PR.name||'',hue:PR.hue||0,log:PR.log||[],freed:PR.freed||0,fav:new Set(PR.fav||[]),sel:new Set(),q:'',alb:null,sleep:false});
+const savePr=()=>{try{localStorage.setItem('poof.p',JSON.stringify({name:S.name,hue:S.hue,log:S.log,freed:S.freed,fav:[...S.fav]}))}catch(e){}};
+const LOGT={k:'Kept',d:'Marked',s:'Skipped',x:'Deleted'},LOGC={k:'var(--mint)',d:'var(--coral)',s:'var(--aqua)',x:'var(--purple)'};
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+const logRows=n=>S.log.slice(0,n).map(l=>`<div class="row"><span class="dot" style="background:${LOGC[l.a]}"></span><div>${LOGT[l.a]} ${esc(l.n)}<small>${ago(l.t)}</small></div></div>`).join('');
+const med=(p,x='')=>p.v?`<video src="${p.url}" ${x} muted playsinline loop autoplay data-key="${esc(p.key)}" onerror="bad(this.dataset.key)"></video>`:`<img src="${p.url}" alt="${esc(p.name)}" ${x} data-key="${esc(p.key)}" onerror="bad(this.dataset.key)">`;
+const thumb=p=>p.v?`<video src="${p.url}#t=0.1" preload="metadata" muted playsinline></video><span class="bd" style="background:var(--aqua);left:6px;right:auto">▶</span>`:`<img src="${p.url}" loading="lazy" alt="">`;
+const TABS=[['home','🏠','Home'],['swipe','🃏','Swipe'],['library','🖼️','Library'],['cleanup','🧹','Cleanup'],['profile','👤','Profile']];
+const EY='<ellipse cx="45" cy="62" rx="7" ry="9" fill="#282238"/><ellipse cx="75" cy="62" rx="7" ry="9" fill="#282238"/><circle cx="47" cy="59" r="2.6" fill="#fff"/><circle cx="77" cy="59" r="2.6" fill="#fff"/>';
+const FACE={
+happy:EY+'<path d="M52 78q8 8 16 0" stroke="#282238" stroke-width="3" fill="none" stroke-linecap="round"/>',
+love:'<text x="45" y="70" font-size="22" text-anchor="middle" fill="#FF3D8B">♥</text><text x="75" y="70" font-size="22" text-anchor="middle" fill="#FF3D8B">♥</text><path d="M50 76q10 14 20 0z" fill="#FF3D8B" stroke="#282238" stroke-width="2.5" stroke-linejoin="round"/>',
+sad:EY+'<path d="M52 84q8-9 16 0" stroke="#282238" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M38 72q-5 8 0 11q5-3 0-11" fill="#75DCEB"/>',
+wow:EY.replace(/cy="62"/g,'cy="56"')+'<ellipse cx="60" cy="80" rx="4.5" ry="6" fill="#282238"/>',
+sleep:'<path d="M37 64q8 7 16 0M67 64q8 7 16 0" stroke="#282238" stroke-width="3" fill="none" stroke-linecap="round"/><text x="92" y="38" font-size="15" font-weight="900" fill="#8055D6">z</text>',
+confused:'<ellipse cx="45" cy="62" rx="7" ry="9" fill="#282238"/><ellipse cx="75" cy="60" rx="5" ry="6" fill="#282238"/><circle cx="47" cy="59" r="2.6" fill="#fff"/><path d="M50 82q5-6 10 0t10 0" stroke="#282238" stroke-width="3" fill="none" stroke-linecap="round"/><text x="96" y="34" font-size="18" font-weight="900" fill="#FF83BD">?</text>',
+party:'<path d="M38 66q7-9 14 0M68 66q7-9 14 0" stroke="#282238" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M48 74q12 16 24 0z" fill="#282238"/><text x="14" y="30" font-size="16">✨</text><text x="88" y="30" font-size="16">🎉</text>'};
+const ghost=(e='happy',c='')=>`<svg class="ghost ${c}" style="--h:${S.hue||0}deg" viewBox="0 0 120 130" aria-hidden="true"><defs><linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B99AF7"/><stop offset=".55" stop-color="#FF83BD"/><stop offset="1" stop-color="#75DCEB"/></linearGradient></defs><path d="M12 70C12 30 32 10 60 10s48 20 48 60v44q-8 12-16 0t-16 0-16 0-16 0-16 0-16 0z" fill="url(#gb)" fill-opacity=".85" stroke="#fff" stroke-opacity=".75" stroke-width="2.5"/><ellipse cx="38" cy="32" rx="14" ry="7" fill="#fff" fill-opacity=".55" transform="rotate(-25 38 32)"/><circle cx="32" cy="76" r="6" fill="#FF83BD" fill-opacity=".6"/><circle cx="88" cy="76" r="6" fill="#FF83BD" fill-opacity=".6"/>${FACE[e]}</svg>`;
+const fmt=b=>b>1e9?(b/1e9).toFixed(1)+' GB':b>1e6?(b/1e6).toFixed(1)+' MB':Math.round(b/1e3)+' KB';
+const cnt=c=>S.photos.filter(p=>S.dec[p.key]===c).length;
+const size=c=>fmt(S.photos.filter(p=>S.dec[p.key]===c).reduce((a,p)=>a+p.size,0));
+const queue=()=>S.mode==='skip'?S.photos.filter(p=>S.dec[p.key]==='s').sort((a,b)=>(S.rot[a.key]||0)-(S.rot[b.key]||0)):S.photos.filter(p=>!S.dec[p.key]);
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2400)}
+function theme(v){const r=document.documentElement;v==='auto'?r.removeAttribute('data-theme'):r.dataset.theme=v;try{localStorage.setItem('poof.theme',v)}catch(e){}}
+try{const t=localStorage.getItem('poof.theme');if(t)theme(t)}catch(e){}
+
+/* ---------- views ---------- */
+function home(){const n=S.name?', '+esc(S.name):'',h=new Date().getHours(),g=h<5?'Still up':h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+ return `<div class="hero2"><div><p style="margin:0;font-weight:700">${g}${n} 👋</p><h1>POOF</h1></div><div id="hg">${ghost(S.sleep?'sleep':'happy','lg bounce')}</div></div>
+<button class="big" data-act="go" data-v="swipe">${S.photos.length?'Start swiping':'Pick photos to begin'}</button>
+<div class="grid"><div class="tile"><b>${Object.keys(S.dec).length}</b><span>reviewed</span></div><div class="tile"><b class="k">${cnt('k')}</b><span>kept</span></div><div class="tile"><b class="d">${cnt('d')}</b><span>pending deletion</span></div><div class="tile"><b>${size('d')}</b><span>recoverable · ${fmt(S.freed)} freed</span></div></div>
+<h2 style="font-size:18px">Recent activity</h2>${logRows(5)||'<p>Nothing yet. Swipe your first photo!</p>'}
+<div style="margin-top:8px">${addBtns(!S.photos.length)}</div>`}
+function home0(){return `<div class="hero">${ghost('happy','xl bounce')}<h1>POOF</h1><p>Swipe your photos clean.</p></div>
+<div class="grid"><div class="tile"><b>${S.photos.length}</b><span>photos loaded</span></div><div class="tile"><b class="d">${cnt('d')}</b><span>to delete · ${size('d')}</span></div><div class="tile"><b class="k">${cnt('k')}</b><span>kept</span></div><div class="tile"><b class="s">${cnt('s')}</b><span>skipped</span></div></div>
+${S.photos.length?'<button class="big" data-act="go" data-v="swipe">Start swiping</button>':''}
+<div style="margin-top:10px">${addBtns(!S.photos.length)}</div>
+<p style="font-size:13px;margin-top:14px">Photos are read and shown on this device only. Nothing is uploaded.</p>`}
+function addBtns(main){return `<label class="btn ${main?'pr':''}">＋ Add photos<input type="file" id="f" accept="image/*,video/*" multiple hidden></label>${window.showDirectoryPicker?'<button class="btn" data-act="dir">📁 Open a folder</button>':''}`}
+function empty(){return `<div class="center">${ghost('sleep','xl bounce')}<h2>No photos yet</h2><p>Add photos from your gallery to start cleaning.</p>${addBtns(true)}</div>`}
+function summary(title,e){const left=S.photos.filter(p=>!S.dec[p.key]).length;return `<div class="center">${ghost(e,'xl bounce')}<h2>${title}</h2>
+<div class="grid"><div class="tile"><b class="k">${cnt('k')}</b><span>kept</span></div><div class="tile"><b class="d">${cnt('d')}</b><span>to delete</span></div><div class="tile"><b class="s">${cnt('s')}</b><span>skipped</span></div><div class="tile"><b>${left}</b><span>still to review</span></div></div>
+${cnt('d')?'<button class="big" data-act="go" data-v="cleanup">Review deletions</button>':''}
+${cnt('s')&&S.mode==='main'?'<button class="btn pr" data-act="mode" data-v="skip">Review skipped</button>':''}
+${S.mode==='skip'?'<button class="btn pr" data-act="mode" data-v="main">Back to main queue</button>':''}
+${S.paused?'<button class="btn" data-act="resume">Resume</button>':''}</div>`}
+const card=(p,top)=>`<div class="card ${top?'top':'next'}" ${top?'id="top"':''}><div class="bg" style="background-image:url('${p.url}')"></div>${med(p,'draggable="false"')}<div class="ov k">KEEP</div><div class="ov d">DELETE</div><div class="ov s">SKIP</div><div class="meta"><b>${esc(p.name)}</b><span>${fmt(p.size)} · ${new Date(p.t).toLocaleDateString()}</span></div></div>`;
+function swipe(){
+ if(!S.photos.length)return empty();
+ const q=queue();
+ if(S.paused)return summary('Paused','sleep');
+ if(!q.length)return S.mode==='skip'?`<div class="center">${ghost('happy','xl')}<h2>No skipped photos</h2><button class="btn pr" data-act="mode" data-v="main">Back to main queue</button></div>`:summary('All caught up!','love');
+ const done=S.photos.filter(p=>S.dec[p.key]).length;
+ return `<div class="swipe"><div class="top"><span id="mas">${ghost(S.react||(S.sleep?'sleep':'happy'),'sm')}</span><div class="chips"><button class="chip ${S.mode==='main'?'on':''}" data-act="mode" data-v="main">Main</button><button class="chip ${S.mode==='skip'?'on':''}" data-act="mode" data-v="skip">Skipped ${cnt('s')}</button></div><span class="count">${S.mode==='skip'?q.length+' left':Math.min(done+1,S.photos.length)+' / '+S.photos.length}</span><button class="ico" data-act="pause" aria-label="Pause">⏸</button></div>
+<div class="deck">${q[1]?card(q[1],false):''}${card(q[0],true)}</div>
+<div class="acts"><button class="rb d" data-act="d" aria-label="Delete">✕</button><button class="rb s" data-act="s" aria-label="Skip">↑</button><button class="rb u" data-act="undo" aria-label="Undo">↶</button><button class="rb k" data-act="k" aria-label="Keep">♥</button></div></div>`}
+const FIL=[['all','All'],['shot','Screenshots'],['vid','Videos'],['fav','★ Favorites'],['new','To review'],['k','Kept'],['s','Skipped'],['d','To delete']];
+const BADGE={k:['♥','var(--mint)'],d:['✕','var(--coral)'],s:['↑','var(--aqua)']};
+function library(){
+ if(!S.photos.length)return empty();
+ const al=[...new Set(S.photos.map(p=>p.a))];
+ return `<h2>Library</h2><input id="q" class="inp" type="search" placeholder="Search photos" value="${esc(S.q)}" style="margin:8px 0">
+<div class="chips" style="margin-bottom:8px;overflow:auto">${FIL.map(f=>`<button class="chip ${S.filter===f[0]?'on':''}" data-act="filter" data-v="${f[0]}">${f[1]}</button>`).join('')}</div>
+${al.length>1?`<div class="chips" style="margin-bottom:12px;overflow:auto"><button class="chip ${S.alb?'':'on'}" data-act="alb" data-v="">All albums</button>${al.map(a=>`<button class="chip ${S.alb===a?'on':''}" data-act="alb" data-v="${esc(a)}">📁 ${esc(a)}</button>`).join('')}</div>`:''}
+<div id="lg">${grid()}</div>`}
+function grid(){const q=S.q.toLowerCase(),f=S.filter,l=S.photos.filter(p=>{const d=S.dec[p.key];return(f==='all'||(f==='shot'?/screen[ _-]?shot|schermata/i.test(p.name):f==='vid'?p.v:f==='fav'?S.fav.has(p.key):f==='new'?!d:d===f))&&(!S.alb||p.a===S.alb)&&p.name.toLowerCase().includes(q)});
+ return `<div class="thumbs">${l.slice(0,S.lim).map(p=>`<button class="th" data-act="open" data-v="${esc(p.key)}">${thumb(p)}${BADGE[S.dec[p.key]]?`<span class="bd" style="background:${BADGE[S.dec[p.key]][1]}">${BADGE[S.dec[p.key]][0]}</span>`:''}${S.fav.has(p.key)?'<span class="bd" style="right:auto;left:6px;top:auto;bottom:6px;background:var(--peach)">★</span>':''}</button>`).join('')}</div>${l.length>S.lim?'<p class="center"><button class="btn pr" data-act="more">Show more</button></p>':''}${l.length?'':'<p class="center">Nothing here.</p>'}`}
+function library0(){
+ if(!S.photos.length)return empty();
+ const l=S.photos.filter(p=>S.filter==='all'||(S.filter==='new'?!S.dec[p.key]:S.dec[p.key]===S.filter));
+ return `<h2>Library</h2><div class="chips" style="margin:8px 0 12px;overflow:auto">${FIL.map(f=>`<button class="chip ${S.filter===f[0]?'on':''}" data-act="filter" data-v="${f[0]}">${f[1]}</button>`).join('')}</div>
+<div class="thumbs">${l.slice(0,S.lim).map(p=>`<button class="th" data-act="open" data-v="${esc(p.key)}"><img src="${p.url}" loading="lazy" alt="${esc(p.name)}">${BADGE[S.dec[p.key]]?`<span class="bd" style="background:${BADGE[S.dec[p.key]][1]}">${BADGE[S.dec[p.key]][0]}</span>`:''}</button>`).join('')}</div>
+${l.length>S.lim?'<p class="center"><button class="btn pr" data-act="more">Show more</button></p>':''}${l.length?'':'<p class="center">Nothing here yet.</p>'}`}
+function cleanup(){const ps=S.photos.filter(p=>S.dec[p.key]==='d'),can=ps.some(p=>p.dir),sel=ps.filter(p=>S.sel.has(p.key));
+ if(!ps.length)return `<div class="center">${ghost(S.freed?'party':'happy','lg bounce')}<h2>${S.freed?'Squeaky clean!':'Nothing to delete'}</h2><p>${S.freed?fmt(S.freed)+' freed so far.':'Photos you swipe left land here first. Nothing is removed until you confirm.'}</p></div>`;
+ return `<h2>Cleanup</h2><p>${ps.length} pending · ${size('d')} recoverable${sel.length?' · '+sel.length+' selected':''}</p>
+<div class="chips" style="margin:8px 0"><button class="chip" data-act="selall">Select all</button><button class="chip" data-act="selnone">None</button><button class="chip" data-act="keepsel">Keep selected</button></div>
+${ps.map(p=>`<div class="row ${S.sel.has(p.key)?'sel':''}"><button class="th" style="width:56px;height:56px;flex:none;border-radius:16px" data-act="open" data-v="${esc(p.key)}">${thumb(p)}</button><div>${esc(p.name)}<small>${fmt(p.size)}</small></div><button class="chk" data-act="tog" data-v="${esc(p.key)}" aria-label="Select">${S.sel.has(p.key)?'✓':''}</button></div>`).join('')}
+<button class="big" data-act="askdel" ${sel.length?'':'disabled'} style="margin-top:12px">Review &amp; delete ${sel.length||''}</button>
+${can?'':'<p style="font-size:13px">This browser cannot delete files by itself. Copy the list and remove them from your gallery app. POOF keeps it safe meanwhile.</p><button class="btn" data-act="copy">Copy file names</button>'}`}
+function cleanup0(){
+ const ps=S.photos.filter(p=>S.dec[p.key]==='d'),can=ps.some(p=>p.dir);
+ if(!ps.length)return `<div class="center">${ghost('happy','xl bounce')}<h2>Nothing to delete</h2><p>Photos you swipe left land here first. Nothing is removed until you confirm.</p></div>`;
+ return `<h2>Cleanup</h2><p>${ps.length} photos · ${size('d')} to free. Nothing is deleted yet.</p>
+${ps.map(p=>`<div class="row"><img src="${p.url}" loading="lazy" alt=""><div>${esc(p.name)}<small>${fmt(p.size)}</small></div><button class="btn" data-act="restore" data-v="${esc(p.key)}">Keep</button></div>`).join('')}
+<button class="big" data-act="askdel" style="margin-top:12px">Review &amp; delete ${ps.length}</button>
+${can?'':'<p style="font-size:13px">This browser cannot delete files by itself. Copy the list and remove them from your gallery app — POOF keeps it safe meanwhile.</p><button class="btn" data-act="copy">Copy file names</button>'}`}
+function profile(){const th=document.documentElement.dataset.theme||'auto',rev=Object.keys(S.dec).length,x=Object.values(S.dec).filter(v=>v==='x').length;
+ const AC=[['🌱','First swipe',rev>=1],['⚡','50 reviewed',rev>=50],['🏆','500 reviewed',rev>=500],['🧹','First cleanup',x>=1],['💾','100 MB freed',S.freed>=1e8],['🚀','1 GB freed',S.freed>=1e9]];
+ return `<h2>Profile</h2><div class="tile" style="display:flex;gap:12px;align-items:center;margin:8px 0">${ghost(S.sleep?'sleep':'happy','lg')}<input id="nm" class="inp" maxlength="20" placeholder="Your name" value="${esc(S.name)}"></div>
+<div class="grid"><div class="tile"><b>${rev}</b><span>reviewed</span></div><div class="tile"><b>${x}</b><span>deleted · ${fmt(S.freed)} freed</span></div></div>
+<h2 style="font-size:18px">Achievements</h2><div class="badges">${AC.map(a=>`<div class="ach ${a[2]?'on':''}"><span>${a[0]}</span>${a[1]}</div>`).join('')}</div>
+<h2 style="font-size:18px;margin-top:16px">Mascot colour</h2><div class="chips">${[[0,'Candy'],[120,'Minty'],[200,'Sunset'],[300,'Berry']].map(h=>`<button class="chip ${S.hue===h[0]?'on':''}" data-act="hue" data-v="${h[0]}">${h[1]}</button>`).join('')}</div>
+<h2 style="font-size:18px;margin-top:16px">Cleaning history</h2>${logRows(8)||'<p>No history yet.</p>'}
+<h2 style="font-size:18px;margin-top:16px">Theme</h2><div class="chips">${['auto','light','dark'].map(t=>`<button class="chip ${th===t?'on':''}" data-act="theme" data-v="${t}">${t}</button>`).join('')}</div>
+<h2 style="font-size:18px;margin-top:16px">Privacy</h2><p>Everything runs on this device. Decisions are saved in this browser; photos never leave it.</p><button class="btn dg" data-act="askreset" style="margin-top:10px">Reset all decisions</button>`}
+function profile0(){const th=document.documentElement.dataset.theme||'auto';return `<div class="hero">${ghost('happy','xl bounce')}<h2>Your POOF</h2></div>
+<div class="grid"><div class="tile"><b>${Object.values(S.dec).filter(v=>v==='x').length}</b><span>deleted so far</span></div><div class="tile"><b>${Object.keys(S.dec).length}</b><span>decisions saved</span></div></div>
+<h2 style="font-size:18px">Theme</h2><div class="chips">${['auto','light','dark'].map(t=>`<button class="chip ${th===t?'on':''}" data-act="theme" data-v="${t}">${t}</button>`).join('')}</div>
+<h2 style="font-size:18px;margin-top:18px">Privacy</h2><p>Everything runs on this device. Your decisions are saved in this browser; photos never leave it.</p>
+<button class="btn dg" data-act="askreset" style="margin-top:14px">Reset all decisions</button>`}
+const VIEWS={home,swipe,library,cleanup,profile};
+
+/* ---------- render ---------- */
+function render(){
+ const v=$('#view');v.innerHTML=VIEWS[S.tab]();v.classList.toggle('enter',S.anim);S.anim=false;
+ v.style.overflow=S.tab==='swipe'?'hidden':'auto';
+ document.querySelectorAll('.nt').forEach(b=>b.classList.toggle('on',b.dataset.v===S.tab));
+ let h='';
+ if(S.sheet){const p=S.photos.find(x=>x.key===S.sheet);if(p)h=`<div class="scrim" data-act="close"><div class="modal">${med(p,'controls')}<b>${esc(p.name)}</b><p>${fmt(p.size)}</p><div><button class="btn" style="background:var(--mint)" data-act="set" data-v="k">Keep</button><button class="btn" style="background:var(--aqua)" data-act="set" data-v="s">Skip</button><button class="btn" style="background:var(--coral)" data-act="set" data-v="d">Delete</button><button class="btn" data-act="set" data-v="">Reset</button><button class="btn" data-act="fav">${S.fav.has(S.sheet)?'★ Unfavorite':'☆ Favorite'}</button></div></div></div>`}
+ if(S.modal)h=`<div class="scrim"><div class="modal">${ghost('wow','')}<h2>${S.modal.title}</h2><p>${S.modal.text}</p><button class="btn" data-act="mcancel">Cancel</button><button class="btn dg" data-act="mok">${S.modal.ok}</button></div></div>`;
+ $('#layer').innerHTML=h;
+ if(S.tab==='swipe')bind();
+}
+$('#nav').innerHTML=TABS.map(t=>`<button class="nt" data-act="go" data-v="${t[0]}" aria-label="${t[2]}"><span class="ic">${t[1]}</span><span class="lb">${t[2]}</span></button>`).join('');
+
+/* ---------- swipe engine ---------- */
+const pick=(dx,dy)=>Math.abs(dy)>Math.abs(dx)?(dy<-110?'s':null):dx>110?'k':dx<-110?'d':null;
+function ov(el,dx,dy){const up=Math.abs(dy)>Math.abs(dx);el.querySelector('.ov.k').style.opacity=up?0:Math.max(0,dx/110);el.querySelector('.ov.d').style.opacity=up?0:Math.max(0,-dx/110);el.querySelector('.ov.s').style.opacity=up?Math.max(0,-dy/110):0}
+function bind(){
+ const el=$('#top');if(!el)return;let x0,y0,dx=0,dy=0,on=false;
+ el.onpointerdown=e=>{if(S.busy)return;on=true;x0=e.clientX;y0=e.clientY;el.setPointerCapture(e.pointerId);el.style.transition='none'};
+ el.onpointermove=e=>{if(!on)return;dx=e.clientX-x0;dy=e.clientY-y0;el.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/16}deg)`;ov(el,dx,dy)};
+ el.onpointerup=el.onpointercancel=()=>{if(!on)return;on=false;const a=pick(dx,dy);dx=dy=0;if(a)fly(a);else{el.style.transition='transform .4s cubic-bezier(.3,1.6,.5,1)';el.style.transform='';ov(el,0,0)}};
+}
+function fly(a){const el=$('#top');if(!el||S.busy)return;S.busy=true;const W=innerWidth;
+ el.style.transition='transform .28s ease-in,opacity .28s';
+ el.style.transform=a==='k'?`translate(${W}px,40px) rotate(24deg)`:a==='d'?`translate(${-W}px,40px) rotate(-24deg)`:`translate(0,${-innerHeight}px)`;
+ el.style.opacity=0;ov(el,a==='k'?200:a==='d'?-200:0,a==='s'?-200:0);
+ setTimeout(()=>{S.busy=false;commit(a)},270)}
+function react(e){S.react=e;clearTimeout(S.rt);S.rt=setTimeout(()=>{S.react=null;paint()},1500)}
+function paint(){const m=$('#mas');if(m)m.innerHTML=ghost(S.react||(S.sleep?'sleep':'happy'),'sm');const g=$('#hg');if(g)g.innerHTML=ghost(S.sleep?'sleep':'happy','lg bounce')}
+let it;const wake=()=>{clearTimeout(it);if(S.sleep){S.sleep=false;paint()}it=setTimeout(()=>{S.sleep=true;paint()},25000)};
+['pointerdown','keydown'].forEach(t=>addEventListener(t,wake,true));wake();
+function commit(a){const p=queue()[0];if(!p)return;
+ S.hist.push({k:p.key,prev:S.dec[p.key],rot:S.rot[p.key]});
+ S.dec[p.key]=a;if(a==='s')S.rot[p.key]=Date.now();
+ S.log.unshift({a,n:p.name,t:Date.now()});S.log.length=Math.min(S.log.length,30);save();savePr();react(a==='k'?'love':a==='d'?'wow':'confused');render()}
+function undo(){const h=S.hist.pop();if(!h)return toast('Nothing to undo');if(S.log[0]&&S.log[0].a!=='x')S.log.shift();
+ h.prev?S.dec[h.k]=h.prev:delete S.dec[h.k];h.rot===undefined?delete S.rot[h.k]:S.rot[h.k]=h.rot;
+ S.mode=h.prev==='s'?'skip':'main';S.tab='swipe';S.paused=false;save();react('happy');render()}
+function bad(key){const i=S.photos.findIndex(p=>p.key===key);if(i<0)return;S.photos.splice(i,1);toast('A photo is no longer available');render()}
+
+/* ---------- adding photos ---------- */
+function add(items){const have=new Set(S.photos.map(p=>p.key));let n=0;
+ for(const{f,dir}of items){const key=`${f.name}|${f.size}|${f.lastModified}`;if(have.has(key))continue;have.add(key);
+  S.photos.push({key,name:f.name,size:f.size,t:f.lastModified,url:URL.createObjectURL(f),dir,v:f.type.startsWith('video/')||/[.](mp4|mov|webm|mkv)$/i.test(f.name),a:dir?dir.name:'Added photos'});n++}
+ S.photos.sort((a,b)=>b.t-a.t);toast(n?`${n} photos added`:'No new photos found');render()}
+document.addEventListener('change',e=>{if(e.target.id==='f')add([...e.target.files].filter(f=>f.type.startsWith('image/')||f.type.startsWith('video/')).map(f=>({f})))});
+async function pickDir(){try{const d=await window.showDirectoryPicker({mode:'readwrite'});const it=[];
+ for await(const[n,h]of d.entries())if(h.kind==='file'&&/\.(jpe?g|png|webp|gif|avif|bmp|mp4|mov|webm)$/i.test(n))it.push({f:await h.getFile(),dir:d});
+ add(it)}catch(e){toast('Folder access cancelled')}}
+
+/* ---------- deletion (always confirmed) ---------- */
+async function doDelete(){const ps=S.photos.filter(p=>S.dec[p.key]==='d'&&S.sel.has(p.key));let ok=0,left=0,b=0;
+ for(const p of ps){if(!p.dir){left++;continue}
+  try{await p.dir.removeEntry(p.name);URL.revokeObjectURL(p.url);S.dec[p.key]='x';S.photos=S.photos.filter(x=>x!==p);S.sel.delete(p.key);ok++;b+=p.size}catch(e){left++}}
+ if(ok){S.freed+=b;S.log.unshift({a:'x',n:`${ok} photos · ${fmt(b)}`,t:Date.now()});react('party')}
+ save();savePr();toast(ok?`${ok} deleted${left?` · ${left} still pending`:''}`:'Nothing was deleted. Your photos are safe');render()}
+async function doDelete0(){const ps=S.photos.filter(p=>S.dec[p.key]==='d');let ok=0,left=0;
+ for(const p of ps){if(!p.dir){left++;continue}
+  try{await p.dir.removeEntry(p.name);URL.revokeObjectURL(p.url);S.dec[p.key]='x';S.photos=S.photos.filter(x=>x!==p);ok++}catch(e){left++}}
+ save();toast(ok?`${ok} deleted${left?` · ${left} still pending`:''}`:'Nothing was deleted — your photos are safe');render()}
+
+/* ---------- actions ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v;
+ if(a==='go'){S.tab=v;S.paused=false;S.anim=true;return render()}
+ if(a==='mode'){S.mode=v;S.paused=false;return render()}
+ if(['k','d','s'].includes(a))return queue()[0]&&fly(a);
+ if(a==='undo')return undo();
+ if(a==='pause'){S.paused=true;return render()}
+ if(a==='resume'){S.paused=false;return render()}
+ if(a==='filter'){S.filter=v;S.lim=90;return render()}
+ if(a==='more'){S.lim+=90;return render()}
+ if(a==='open'){S.sheet=v;return render()}
+ if(a==='close'){if(e.target===b){S.sheet=null;render()}return}
+ if(a==='set'){if(v)S.dec[S.sheet]=v;else delete S.dec[S.sheet];save();S.sheet=null;return render()}
+ if(a==='restore'){delete S.dec[v];save();return render()}
+ if(a==='theme'){theme(v);return render()}
+ if(a==='tog'){S.sel.has(v)?S.sel.delete(v):S.sel.add(v);return render()}
+ if(a==='selall'){S.photos.forEach(p=>S.dec[p.key]==='d'&&S.sel.add(p.key));return render()}
+ if(a==='selnone'){S.sel.clear();return render()}
+ if(a==='keepsel'){S.sel.forEach(k=>{if(S.dec[k]==='d')S.dec[k]='k'});S.sel.clear();save();return render()}
+ if(a==='alb'){S.alb=v||null;S.lim=90;return render()}
+ if(a==='fav'){S.fav.has(S.sheet)?S.fav.delete(S.sheet):S.fav.add(S.sheet);savePr();return render()}
+ if(a==='hue'){S.hue=+v;savePr();return render()}
+ if(a==='dir')return pickDir();
+ if(a==='copy'){const t=S.photos.filter(p=>S.dec[p.key]==='d').map(p=>p.name).join('\n');return navigator.clipboard.writeText(t).then(()=>toast('List copied'),()=>toast('Could not copy'))}
+ if(a==='askdel'){const n=S.photos.filter(p=>S.dec[p.key]==='d'&&S.sel.has(p.key)).length;S.modal={title:`Delete ${n} photos?`,text:'This cannot be undone.',ok:'Delete',fn:doDelete};return render()}
+ if(a==='askreset'){S.modal={title:'Reset decisions?',text:'Kept, skipped and pending marks will be cleared. No file is touched.',ok:'Reset',fn:()=>{S.dec={};S.hist=[];save();toast('Decisions reset')}};return render()}
+ if(a==='mcancel'){S.modal=null;return render()}
+ if(a==='mok'){const f=S.modal.fn;S.modal=null;render();return f()}
+});
+document.addEventListener('keydown',e=>{if(S.tab!=='swipe'||S.modal||S.paused)return;const m={ArrowRight:'k',ArrowLeft:'d',ArrowUp:'s'}[e.key];if(m&&queue()[0])fly(m);if(e.key==='z')undo()});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;S.lim=90;$('#lg').innerHTML=grid()}if(e.target.id==='nm'){S.name=e.target.value;savePr()}});
+render();
+</script>
+</body>
+</html>
