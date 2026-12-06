@@ -108,7 +108,7 @@ const S={photos:[],dec:load(),hist:[],rot:{},mode:'main',tab:'home',paused:false
 const PR=(()=>{try{return JSON.parse(localStorage.getItem('poof.p'))||{}}catch(e){return{}}})();
 Object.assign(S,{name:PR.name||'',hue:PR.hue||0,log:PR.log||[],freed:PR.freed||0,fav:new Set(PR.fav||[]),sel:new Set(),q:'',alb:null,sleep:false});
 const savePr=()=>{try{localStorage.setItem('poof.p',JSON.stringify({name:S.name,hue:S.hue,log:S.log,freed:S.freed,fav:[...S.fav]}))}catch(e){}};
-const LOGT={k:'Kept',d:'Marked',s:'Skipped',x:'Deleted'},LOGC={k:'var(--mint)',d:'var(--coral)',s:'var(--aqua)',x:'var(--purple)'};
+const LOGT={k:'Kept',d:'Marked',s:'Skipped',x:'Moved to trash'},LOGC={k:'var(--mint)',d:'var(--coral)',s:'var(--aqua)',x:'var(--purple)'};
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
 const logRows=n=>S.log.slice(0,n).map(l=>`<div class="row"><span class="dot" style="background:${LOGC[l.a]}"></span><div>${LOGT[l.a]} ${esc(l.n)}<small>${ago(l.t)}</small></div></div>`).join('');
 const med=(p,x='')=>p.v?`<video src="${p.url}" ${x} muted playsinline loop autoplay data-key="${esc(p.key)}" onerror="bad(this.dataset.key)"></video>`:`<img src="${p.url}" alt="${esc(p.name)}" ${x} data-key="${esc(p.key)}" onerror="bad(this.dataset.key)">`;
@@ -136,7 +136,7 @@ try{const t=localStorage.getItem('poof.theme');if(t)theme(t)}catch(e){}
 function home(){const n=S.name?', '+esc(S.name):'',h=new Date().getHours(),g=h<5?'Still up':h<12?'Good morning':h<18?'Good afternoon':'Good evening';
  return `<div class="hero2"><div><p style="margin:0;font-weight:700">${g}${n} 👋</p><h1>POOF</h1></div><div id="hg">${ghost(S.sleep?'sleep':'happy','lg bounce')}</div></div>
 <button class="big" data-act="go" data-v="swipe">${S.photos.length?'Start swiping':'Pick photos to begin'}</button>
-<div class="grid"><div class="tile"><b>${Object.keys(S.dec).length}</b><span>reviewed</span></div><div class="tile"><b class="k">${cnt('k')}</b><span>kept</span></div><div class="tile"><b class="d">${cnt('d')}</b><span>pending deletion</span></div><div class="tile"><b>${size('d')}</b><span>recoverable · ${fmt(S.freed)} freed</span></div></div>
+<div class="grid"><div class="tile"><b>${Object.keys(S.dec).length}</b><span>reviewed</span></div><div class="tile"><b class="k">${cnt('k')}</b><span>kept</span></div><div class="tile"><b class="d">${cnt('d')}</b><span>pending deletion</span></div><div class="tile"><b>${size('d')}</b><span>pending · ${fmt(S.freed)} moved to trash</span></div></div>
 <h2 style="font-size:18px">Recent activity</h2>${logRows(5)||'<p>Nothing yet. Swipe your first photo!</p>'}
 <div style="margin-top:8px">${addBtns(!S.photos.length)}</div>`}
 function home0(){return `<div class="hero">${ghost('happy','xl bounce')}<h1>POOF</h1><p>Swipe your photos clean.</p></div>
@@ -144,7 +144,7 @@ function home0(){return `<div class="hero">${ghost('happy','xl bounce')}<h1>POOF
 ${S.photos.length?'<button class="big" data-act="go" data-v="swipe">Start swiping</button>':''}
 <div style="margin-top:10px">${addBtns(!S.photos.length)}</div>
 <p style="font-size:13px;margin-top:14px">Photos are read and shown on this device only. Nothing is uploaded.</p>`}
-function addBtns(main){return `<label class="btn ${main?'pr':''}">＋ Add photos<input type="file" id="f" accept="image/*,video/*" multiple hidden></label>${window.showDirectoryPicker?'<button class="btn" data-act="dir">📁 Open a folder</button>':''}`}
+function addBtns(main){return `<button class="btn ${main?'pr':''}" data-act="gallery">＋ Add photos from gallery</button>${window.showDirectoryPicker?'<button class="btn" data-act="dir">📁 Open a folder</button>':''}`}
 function empty(){return `<div class="center">${ghost('sleep','xl bounce')}<h2>No photos yet</h2><p>Add photos from your gallery to start cleaning.</p>${addBtns(true)}</div>`}
 function summary(title,e){const left=S.photos.filter(p=>!S.dec[p.key]).length;return `<div class="center">${ghost(e,'xl bounce')}<h2>${title}</h2>
 <div class="grid"><div class="tile"><b class="k">${cnt('k')}</b><span>kept</span></div><div class="tile"><b class="d">${cnt('d')}</b><span>to delete</span></div><div class="tile"><b class="s">${cnt('s')}</b><span>skipped</span></div><div class="tile"><b>${left}</b><span>still to review</span></div></div>
@@ -180,12 +180,11 @@ function library0(){
 <div class="thumbs">${l.slice(0,S.lim).map(p=>`<button class="th" data-act="open" data-v="${esc(p.key)}"><img src="${p.url}" loading="lazy" alt="${esc(p.name)}">${BADGE[S.dec[p.key]]?`<span class="bd" style="background:${BADGE[S.dec[p.key]][1]}">${BADGE[S.dec[p.key]][0]}</span>`:''}</button>`).join('')}</div>
 ${l.length>S.lim?'<p class="center"><button class="btn pr" data-act="more">Show more</button></p>':''}${l.length?'':'<p class="center">Nothing here yet.</p>'}`}
 function cleanup(){const ps=S.photos.filter(p=>S.dec[p.key]==='d'),can=ps.some(p=>p.dir),sel=ps.filter(p=>S.sel.has(p.key));
- if(!ps.length)return `<div class="center">${ghost(S.freed?'party':'happy','lg bounce')}<h2>${S.freed?'Squeaky clean!':'Nothing to delete'}</h2><p>${S.freed?fmt(S.freed)+' freed so far.':'Photos you swipe left land here first. Nothing is removed until you confirm.'}</p></div>`;
- return `<h2>Cleanup</h2><p>${ps.length} pending · ${size('d')} recoverable${sel.length?' · '+sel.length+' selected':''}</p>
+ if(!ps.length)return `<div class="center">${ghost(S.freed?'party':'happy','lg bounce')}<h2>${S.freed?'Squeaky clean!':'Nothing to delete'}</h2><p>${S.freed?'Moved '+fmt(S.freed)+' to the trash so far.':'Photos you swipe left land here first. Nothing is moved until you confirm.'}</p></div>`;
+ return `<h2>Cleanup</h2><p>${ps.length} pending · ${size('d')} to review${sel.length?' · '+sel.length+' selected':''}</p>
 <div class="chips" style="margin:8px 0"><button class="chip" data-act="selall">Select all</button><button class="chip" data-act="selnone">None</button><button class="chip" data-act="keepsel">Keep selected</button></div>
 ${ps.map(p=>`<div class="row ${S.sel.has(p.key)?'sel':''}"><button class="th" style="width:56px;height:56px;flex:none;border-radius:16px" data-act="open" data-v="${esc(p.key)}">${thumb(p)}</button><div>${esc(p.name)}<small>${fmt(p.size)}</small></div><button class="chk" data-act="tog" data-v="${esc(p.key)}" aria-label="Select">${S.sel.has(p.key)?'✓':''}</button></div>`).join('')}
-<button class="big" data-act="askdel" ${sel.length?'':'disabled'} style="margin-top:12px">Review &amp; delete ${sel.length||''}</button>
-${can?'':'<p style="font-size:13px">This browser cannot delete files by itself. Copy the list and remove them from your gallery app. POOF keeps it safe meanwhile.</p><button class="btn" data-act="copy">Copy file names</button>'}`}
+<button class="big" data-act="askdel" ${sel.length?'':'disabled'} style="margin-top:12px">Move to Trash ${sel.length||''}</button>`}
 function cleanup0(){
  const ps=S.photos.filter(p=>S.dec[p.key]==='d'),can=ps.some(p=>p.dir);
  if(!ps.length)return `<div class="center">${ghost('happy','xl bounce')}<h2>Nothing to delete</h2><p>Photos you swipe left land here first. Nothing is removed until you confirm.</p></div>`;
@@ -194,7 +193,7 @@ ${ps.map(p=>`<div class="row"><img src="${p.url}" loading="lazy" alt=""><div>${e
 <button class="big" data-act="askdel" style="margin-top:12px">Review &amp; delete ${ps.length}</button>
 ${can?'':'<p style="font-size:13px">This browser cannot delete files by itself. Copy the list and remove them from your gallery app — POOF keeps it safe meanwhile.</p><button class="btn" data-act="copy">Copy file names</button>'}`}
 function profile(){const th=document.documentElement.dataset.theme||'auto',rev=Object.keys(S.dec).length,x=Object.values(S.dec).filter(v=>v==='x').length;
- const AC=[['🌱','First swipe',rev>=1],['⚡','50 reviewed',rev>=50],['🏆','500 reviewed',rev>=500],['🧹','First cleanup',x>=1],['💾','100 MB freed',S.freed>=1e8],['🚀','1 GB freed',S.freed>=1e9]];
+ const AC=[['🌱','First swipe',rev>=1],['⚡','50 reviewed',rev>=50],['🏆','500 reviewed',rev>=500],['🧹','First cleanup',x>=1],['💾','100 MB trashed',S.freed>=1e8],['🚀','1 GB trashed',S.freed>=1e9]];
  return `<h2>Profile</h2><div class="tile" style="display:flex;gap:12px;align-items:center;margin:8px 0">${ghost(S.sleep?'sleep':'happy','lg')}<input id="nm" class="inp" maxlength="20" placeholder="Your name" value="${esc(S.name)}"></div>
 <div class="grid"><div class="tile"><b>${rev}</b><span>reviewed</span></div><div class="tile"><b>${x}</b><span>deleted · ${fmt(S.freed)} freed</span></div></div>
 <h2 style="font-size:18px">Achievements</h2><div class="badges">${AC.map(a=>`<div class="ach ${a[2]?'on':''}"><span>${a[0]}</span>${a[1]}</div>`).join('')}</div>
@@ -250,25 +249,34 @@ function undo(){const h=S.hist.pop();if(!h)return toast('Nothing to undo');if(S.
 function bad(key){const i=S.photos.findIndex(p=>p.key===key);if(i<0)return;S.photos.splice(i,1);toast('A photo is no longer available');render()}
 
 /* ---------- adding photos ---------- */
-function add(items){const have=new Set(S.photos.map(p=>p.key));let n=0;
- for(const{f,dir}of items){const key=`${f.name}|${f.size}|${f.lastModified}`;if(have.has(key))continue;have.add(key);
-  S.photos.push({key,name:f.name,size:f.size,t:f.lastModified,url:URL.createObjectURL(f),dir,v:f.type.startsWith('video/')||/[.](mp4|mov|webm|mkv)$/i.test(f.name),a:dir?dir.name:'Added photos'});n++}
- S.photos.sort((a,b)=>b.t-a.t);toast(n?`${n} photos added`:'No new photos found');render()}
-document.addEventListener('change',e=>{if(e.target.id==='f')add([...e.target.files].filter(f=>f.type.startsWith('image/')||f.type.startsWith('video/')).map(f=>({f})))});
+window.onNativeGalleryLoaded = (items) => {
+ const have=new Set(S.photos.map(p=>p.key));let n=0;
+ for(const p of items){if(have.has(p.key))continue;have.add(p.key);S.photos.push(p);n++}
+ S.photos.sort((a,b)=>b.t-a.t);toast(n?`${n} media added`:'No new media found');render();
+};
+window.onNativeGalleryError = (message) => toast(message || 'Gallery access failed');
+window.onNativeTrashResult = (success, keys) => {
+ if(!success){toast('Operation cancelled. Nothing was moved.');return}
+ const wanted=new Set(keys);let moved=0,bytes=0;
+ for(const p of [...S.photos]){
+  if(wanted.has(p.key)&&S.dec[p.key]==='d'&&S.sel.has(p.key)){
+   S.dec[p.key]='x';moved++;bytes+=p.size;S.photos=S.photos.filter(x=>x.key!==p.key);S.sel.delete(p.key);
+  }
+ }
+ if(moved){S.freed+=bytes;S.log.unshift({a:'x',n:`${moved} moved to trash · ${fmt(bytes)}`,t:Date.now()});S.log.length=Math.min(S.log.length,30);save();savePr();react('party')}
+ toast(moved?`${moved} moved to your Gallery trash`:'No media moved');render();
+};
 async function pickDir(){try{const d=await window.showDirectoryPicker({mode:'readwrite'});const it=[];
  for await(const[n,h]of d.entries())if(h.kind==='file'&&/\.(jpe?g|png|webp|gif|avif|bmp|mp4|mov|webm)$/i.test(n))it.push({f:await h.getFile(),dir:d});
  add(it)}catch(e){toast('Folder access cancelled')}}
 
 /* ---------- deletion (always confirmed) ---------- */
-async function doDelete(){const ps=S.photos.filter(p=>S.dec[p.key]==='d'&&S.sel.has(p.key));let ok=0,left=0,b=0;
- for(const p of ps){if(!p.dir){left++;continue}
-  try{await p.dir.removeEntry(p.name);URL.revokeObjectURL(p.url);S.dec[p.key]='x';S.photos=S.photos.filter(x=>x!==p);S.sel.delete(p.key);ok++;b+=p.size}catch(e){left++}}
- if(ok){S.freed+=b;S.log.unshift({a:'x',n:`${ok} photos · ${fmt(b)}`,t:Date.now()});react('party')}
- save();savePr();toast(ok?`${ok} deleted${left?` · ${left} still pending`:''}`:'Nothing was deleted. Your photos are safe');render()}
-async function doDelete0(){const ps=S.photos.filter(p=>S.dec[p.key]==='d');let ok=0,left=0;
- for(const p of ps){if(!p.dir){left++;continue}
-  try{await p.dir.removeEntry(p.name);URL.revokeObjectURL(p.url);S.dec[p.key]='x';S.photos=S.photos.filter(x=>x!==p);ok++}catch(e){left++}}
- save();toast(ok?`${ok} deleted${left?` · ${left} still pending`:''}`:'Nothing was deleted — your photos are safe');render()}
+function doDelete(){
+ const ps=S.photos.filter(p=>S.dec[p.key]==='d'&&S.sel.has(p.key));
+ if(!ps.length){toast('Select at least one item');return}
+ if(!window.PoofAndroid){toast('Native Android service unavailable');return}
+ window.PoofAndroid.requestTrash(JSON.stringify(ps.map(p=>p.key)));
+}
 
 /* ---------- actions ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v;
@@ -293,8 +301,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='fav'){S.fav.has(S.sheet)?S.fav.delete(S.sheet):S.fav.add(S.sheet);savePr();return render()}
  if(a==='hue'){S.hue=+v;savePr();return render()}
  if(a==='dir')return pickDir();
+ if(a==='gallery'){if(window.PoofAndroid)window.PoofAndroid.loadGallery();else toast('Native gallery access is unavailable');return}
  if(a==='copy'){const t=S.photos.filter(p=>S.dec[p.key]==='d').map(p=>p.name).join('\n');return navigator.clipboard.writeText(t).then(()=>toast('List copied'),()=>toast('Could not copy'))}
- if(a==='askdel'){const n=S.photos.filter(p=>S.dec[p.key]==='d'&&S.sel.has(p.key)).length;S.modal={title:`Delete ${n} photos?`,text:'This cannot be undone.',ok:'Delete',fn:doDelete};return render()}
+ if(a==='askdel'){const n=S.photos.filter(p=>S.dec[p.key]==='d'&&S.sel.has(p.key)).length;S.modal={title:`Move ${n} items to Trash?`,text:'Android will ask you to confirm. You can restore these items later from your Gallery trash.',ok:'Continue',fn:doDelete};return render()}
  if(a==='askreset'){S.modal={title:'Reset decisions?',text:'Kept, skipped and pending marks will be cleared. No file is touched.',ok:'Reset',fn:()=>{S.dec={};S.hist=[];save();toast('Decisions reset')}};return render()}
  if(a==='mcancel'){S.modal=null;return render()}
  if(a==='mok'){const f=S.modal.fn;S.modal=null;render();return f()}
